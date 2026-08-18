@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; script-src 'self' https://unpkg.com 'nonce-eptah2026form'; connect-src 'self' https://formspree.io; form-action 'self' https://formspree.io; base-uri 'self'; object-src 'none';">
 <title>Eptah Solutions — Marketing Agency</title>
 <meta name="description" content="Eptah Solutions is a creative marketing agency building complete brand systems: strategy, branding, content, performance, and websites.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='75' font-size='80' fill='%232748f5'%3E%23%3C/text%3E%3C/svg%3E">
@@ -278,6 +279,10 @@
   .submit-btn:hover{background:var(--blue); border-color:var(--blue);}
   .form-note{font-size:12.5px; color:#6a6a6a; margin-top:12px; text-align:center;}
   .form-status{font-size:13.5px; font-weight:600; margin-top:12px; text-align:center; min-height:18px;}
+  .field-error{display:block; color:#b3541e; font-size:12px; margin-top:6px; min-height:0;}
+  [data-fs-field][aria-invalid="true"]{border-color:#b3541e; outline-color:#b3541e;}
+  [data-fs-success][data-fs-active], [data-fs-error][data-fs-active]{margin-bottom:12px;}
+  .honeypot{position:absolute !important; left:-10000px !important; width:1px !important; height:1px !important; overflow:hidden !important;}
 
   /* ---------- footer ---------- */
   footer{border-top:2px solid var(--ink); padding:50px 0 30px; background:var(--paper-soft);}
@@ -333,7 +338,7 @@
       <a href="#contact">Contact</a>
     </div>
     <a href="#contact" class="nav-cta">Start a project</a>
-    <button class="burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu"><span></span><span></span><span></span></button>
   </nav>
 </header>
 
@@ -544,39 +549,50 @@
         </div>
       </div>
 
-      <form class="contact-form reveal" id="contactForm" action="https://formspree.io/f/xeeyokjd" method="POST">
+      <div data-fs-success class="form-status" aria-live="polite"></div>
+      <div data-fs-error class="form-status" aria-live="polite"></div>
+      <form class="contact-form reveal" id="contactForm" action="https://formspree.io/f/xeajplpk" method="POST">
         <div class="form-row">
           <div class="field">
             <label for="name">Name</label>
-            <input type="text" id="name" name="name" required placeholder="Your full name">
+            <input type="text" id="name" name="name" required maxlength="100" autocomplete="name" placeholder="Your full name" data-fs-field>
+            <span class="field-error" data-fs-error="name"></span>
           </div>
           <div class="field">
             <label for="email">Email</label>
-            <input type="email" id="email" name="email" required placeholder="you@company.com">
+            <input type="email" id="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@company.com" data-fs-field>
+            <span class="field-error" data-fs-error="email"></span>
           </div>
         </div>
         <div class="field">
           <label for="company">Business / brand name</label>
-          <input type="text" id="company" name="company" placeholder="Your company">
+          <input type="text" id="company" name="company" maxlength="150" autocomplete="organization" placeholder="Your company" data-fs-field>
+          <span class="field-error" data-fs-error="company"></span>
         </div>
         <div class="field">
           <label for="service">What do you need help with?</label>
-          <select id="service" name="service">
+          <select id="service" name="service" data-fs-field>
             <option>Brand Identity</option>
             <option>Creative Content</option>
             <option>Social Media Management</option>
             <option>Performance Marketing</option>
-            <option>Website & SEO</option>
+            <option>Website &amp; SEO</option>
             <option>Marketing Strategy</option>
             <option>Not sure yet</option>
           </select>
+          <span class="field-error" data-fs-error="service"></span>
         </div>
         <div class="field">
           <label for="message">Message</label>
-          <textarea id="message" name="message" required placeholder="Tell us about your brand and goals..."></textarea>
+          <textarea id="message" name="message" required maxlength="3000" minlength="10" autocomplete="off" placeholder="Tell us about your brand and goals..." data-fs-field></textarea>
+          <span class="field-error" data-fs-error="message"></span>
         </div>
-        <button type="submit" class="submit-btn">Send message →</button>
-        <p class="form-status" id="formStatus"></p>
+        <!-- Honeypot: genuine users leave this empty; spam bots often fill it. -->
+        <div class="honeypot" aria-hidden="true">
+          <label for="website">Website</label>
+          <input type="text" id="website" name="_gotcha" tabindex="-1" autocomplete="off">
+        </div>
+        <button type="submit" class="submit-btn" data-fs-submit-btn>Send message →</button>
         <p class="form-note">Messages go straight to eptahsolutions@gmail.com.</p>
       </form>
     </div>
@@ -610,55 +626,58 @@
   </div>
 </footer>
 
-<script>
-  // mobile menu
-  const burger = document.getElementById('burger');
-  const mobileMenu = document.getElementById('mobileMenu');
-  const closeMenu = document.getElementById('closeMenu');
-  burger.addEventListener('click', () => mobileMenu.style.display = 'block');
-  closeMenu.addEventListener('click', () => mobileMenu.style.display = 'none');
-  document.querySelectorAll('.mobile-link').forEach(l => l.addEventListener('click', () => mobileMenu.style.display = 'none'));
+<script nonce="eptah2026form">
+  window.formspree = window.formspree || function () {
+    (window.formspree.q = window.formspree.q || []).push(arguments);
+  };
 
-  // scroll reveal
-  const revealEls = document.querySelectorAll('.reveal');
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: 0.15 });
-  revealEls.forEach(el => io.observe(el));
+  window.formspree('initForm', {
+    formElement: '#contactForm',
+    formId: 'xeajplpk'
+  });
 
-  // contact form -- submits to Formspree without reloading the page
-  // Submits to Formspree without reloading the page. Endpoint is already connected.
-  const form = document.getElementById('contactForm');
-  const status = document.getElementById('formStatus');
-  form.addEventListener('submit', async function(e){
-    e.preventDefault();
-    if (form.action.includes('YOUR_FORM_ID')) {
-      status.style.color = '#b3541e';
-      status.textContent = 'Form not connected yet — add your Formspree endpoint in the code.';
-      return;
+  document.addEventListener('DOMContentLoaded', function () {
+    const burger = document.getElementById('burger');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const closeMenu = document.getElementById('closeMenu');
+
+    function setMenu(open) {
+      if (!burger || !mobileMenu) return;
+      mobileMenu.style.display = open ? 'block' : 'none';
+      burger.setAttribute('aria-expanded', String(open));
+      burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      document.body.style.overflow = open ? 'hidden' : '';
     }
-    status.style.color = '#454545';
-    status.textContent = 'Sending...';
-    try {
-      const res = await fetch(form.action, {
-        method: 'POST',
-        body: new FormData(form),
-        headers: { 'Accept': 'application/json' }
-      });
-      if (res.ok) {
-        status.style.color = '#1a2f8f';
-        status.textContent = "Thanks — we'll be in touch soon.";
-        form.reset();
-      } else {
-        status.style.color = '#b3541e';
-        status.textContent = 'Something went wrong. Please try again or WhatsApp us.';
-      }
-    } catch (err) {
-      status.style.color = '#b3541e';
-      status.textContent = 'Something went wrong. Please try again or WhatsApp us.';
+
+    if (burger) burger.addEventListener('click', function () {
+      setMenu(mobileMenu.style.display !== 'block');
+    });
+    if (closeMenu) closeMenu.addEventListener('click', function () { setMenu(false); });
+    document.querySelectorAll('.mobile-link').forEach(function (link) {
+      link.addEventListener('click', function () { setMenu(false); });
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') setMenu(false);
+    });
+
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      revealEls.forEach(function (el) { io.observe(el); });
+    } else {
+      revealEls.forEach(function (el) { el.classList.add('in'); });
     }
   });
 </script>
+<script src="https://unpkg.com/@formspree/ajax@1" defer></script>
 
 </body>
 </html>
